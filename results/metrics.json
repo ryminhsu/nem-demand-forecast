@@ -1,0 +1,878 @@
+{
+  "test": {
+    "NSW1": {
+      "naive": {
+        "mae": 706.8,
+        "wape": 9.43,
+        "bias": 33.5,
+        "peak_mae": 816.4,
+        "peak_pct": 8.59
+      },
+      "xgb": {
+        "mae": 274.1,
+        "wape": 3.65,
+        "bias": 27.8,
+        "peak_mae": 228.7,
+        "peak_pct": 2.37
+      },
+      "gru": {
+        "mae": 227.2,
+        "wape": 3.03,
+        "bias": 10.0,
+        "peak_mae": 166.5,
+        "peak_pct": 1.73
+      },
+      "tf": {
+        "mae": 211.4,
+        "wape": 2.82,
+        "bias": -26.8,
+        "peak_mae": 174.7,
+        "peak_pct": 1.83
+      },
+      "blend": {
+        "mae": 213.9,
+        "wape": 2.85,
+        "bias": 3.7,
+        "peak_mae": 162.3,
+        "peak_pct": 1.69
+      }
+    },
+    "QLD1": {
+      "naive": {
+        "mae": 414.3,
+        "wape": 6.78,
+        "bias": 3.0,
+        "peak_mae": 360.9,
+        "peak_pct": 4.43
+      },
+      "xgb": {
+        "mae": 175.5,
+        "wape": 2.87,
+        "bias": 58.6,
+        "peak_mae": 129.1,
+        "peak_pct": 1.61
+      },
+      "gru": {
+        "mae": 140.7,
+        "wape": 2.3,
+        "bias": 15.4,
+        "peak_mae": 110.4,
+        "peak_pct": 1.39
+      },
+      "tf": {
+        "mae": 136.5,
+        "wape": 2.23,
+        "bias": -1.5,
+        "peak_mae": 123.3,
+        "peak_pct": 1.56
+      },
+      "blend": {
+        "mae": 135.2,
+        "wape": 2.21,
+        "bias": 24.2,
+        "peak_mae": 109.9,
+        "peak_pct": 1.38
+      }
+    },
+    "VIC1": {
+      "naive": {
+        "mae": 573.9,
+        "wape": 11.29,
+        "bias": 15.8,
+        "peak_mae": 554.1,
+        "peak_pct": 8.66
+      },
+      "xgb": {
+        "mae": 275.9,
+        "wape": 5.43,
+        "bias": -108.0,
+        "peak_mae": 345.3,
+        "peak_pct": 5.07
+      },
+      "gru": {
+        "mae": 234.2,
+        "wape": 4.61,
+        "bias": -126.5,
+        "peak_mae": 278.0,
+        "peak_pct": 4.11
+      },
+      "tf": {
+        "mae": 230.3,
+        "wape": 4.53,
+        "bias": -141.4,
+        "peak_mae": 262.6,
+        "peak_pct": 3.87
+      },
+      "blend": {
+        "mae": 229.5,
+        "wape": 4.51,
+        "bias": -125.3,
+        "peak_mae": 295.3,
+        "peak_pct": 4.34
+      }
+    },
+    "SA1": {
+      "naive": {
+        "mae": 231.0,
+        "wape": 17.54,
+        "bias": 9.5,
+        "peak_mae": 190.1,
+        "peak_pct": 10.12
+      },
+      "xgb": {
+        "mae": 91.7,
+        "wape": 6.96,
+        "bias": 1.8,
+        "peak_mae": 62.2,
+        "peak_pct": 3.35
+      },
+      "gru": {
+        "mae": 78.5,
+        "wape": 5.96,
+        "bias": -10.9,
+        "peak_mae": 45.9,
+        "peak_pct": 2.55
+      },
+      "tf": {
+        "mae": 74.4,
+        "wape": 5.65,
+        "bias": -5.5,
+        "peak_mae": 48.7,
+        "peak_pct": 2.63
+      },
+      "blend": {
+        "mae": 76.3,
+        "wape": 5.79,
+        "bias": -4.9,
+        "peak_mae": 47.3,
+        "peak_pct": 2.57
+      }
+    },
+    "TAS1": {
+      "naive": {
+        "mae": 77.3,
+        "wape": 7.49,
+        "bias": 3.1,
+        "peak_mae": 73.6,
+        "peak_pct": 6.09
+      },
+      "xgb": {
+        "mae": 54.0,
+        "wape": 5.23,
+        "bias": 34.8,
+        "peak_mae": 43.8,
+        "peak_pct": 3.73
+      },
+      "gru": {
+        "mae": 52.7,
+        "wape": 5.11,
+        "bias": 38.1,
+        "peak_mae": 47.2,
+        "peak_pct": 4.02
+      },
+      "tf": {
+        "mae": 51.2,
+        "wape": 4.96,
+        "bias": 34.1,
+        "peak_mae": 48.5,
+        "peak_pct": 4.14
+      },
+      "blend": {
+        "mae": 50.8,
+        "wape": 4.92,
+        "bias": 35.7,
+        "peak_mae": 43.9,
+        "peak_pct": 3.74
+      }
+    }
+  },
+  "val": {
+    "NSW1": {
+      "naive": {
+        "mae": 682.9,
+        "wape": 9.17,
+        "bias": -2.9,
+        "peak_mae": 802.9,
+        "peak_pct": 8.35
+      },
+      "xgb": {
+        "mae": 269.8,
+        "wape": 3.62,
+        "bias": 90.8,
+        "peak_mae": 222.3,
+        "peak_pct": 2.31
+      },
+      "gru": {
+        "mae": 207.0,
+        "wape": 2.78,
+        "bias": 44.8,
+        "peak_mae": 186.9,
+        "peak_pct": 1.97
+      },
+      "tf": {
+        "mae": 203.1,
+        "wape": 2.73,
+        "bias": 25.2,
+        "peak_mae": 193.2,
+        "peak_pct": 2.02
+      },
+      "blend": {
+        "mae": 205.4,
+        "wape": 2.76,
+        "bias": 53.6,
+        "peak_mae": 181.5,
+        "peak_pct": 1.9
+      }
+    },
+    "QLD1": {
+      "naive": {
+        "mae": 420.9,
+        "wape": 6.81,
+        "bias": -4.6,
+        "peak_mae": 411.3,
+        "peak_pct": 5.05
+      },
+      "xgb": {
+        "mae": 172.7,
+        "wape": 2.8,
+        "bias": 56.9,
+        "peak_mae": 150.6,
+        "peak_pct": 1.85
+      },
+      "gru": {
+        "mae": 132.3,
+        "wape": 2.14,
+        "bias": 17.1,
+        "peak_mae": 121.1,
+        "peak_pct": 1.51
+      },
+      "tf": {
+        "mae": 134.5,
+        "wape": 2.18,
+        "bias": 10.1,
+        "peak_mae": 131.2,
+        "peak_pct": 1.62
+      },
+      "blend": {
+        "mae": 130.8,
+        "wape": 2.12,
+        "bias": 28.0,
+        "peak_mae": 124.0,
+        "peak_pct": 1.53
+      }
+    },
+    "VIC1": {
+      "naive": {
+        "mae": 616.6,
+        "wape": 12.91,
+        "bias": -7.0,
+        "peak_mae": 722.6,
+        "peak_pct": 11.63
+      },
+      "xgb": {
+        "mae": 229.7,
+        "wape": 4.81,
+        "bias": 34.8,
+        "peak_mae": 232.9,
+        "peak_pct": 3.55
+      },
+      "gru": {
+        "mae": 174.0,
+        "wape": 3.64,
+        "bias": 16.9,
+        "peak_mae": 176.5,
+        "peak_pct": 2.71
+      },
+      "tf": {
+        "mae": 166.4,
+        "wape": 3.48,
+        "bias": 11.7,
+        "peak_mae": 173.2,
+        "peak_pct": 2.69
+      },
+      "blend": {
+        "mae": 173.7,
+        "wape": 3.64,
+        "bias": 21.1,
+        "peak_mae": 184.6,
+        "peak_pct": 2.82
+      }
+    },
+    "SA1": {
+      "naive": {
+        "mae": 233.1,
+        "wape": 17.87,
+        "bias": 1.7,
+        "peak_mae": 235.4,
+        "peak_pct": 12.65
+      },
+      "xgb": {
+        "mae": 83.5,
+        "wape": 6.4,
+        "bias": 20.0,
+        "peak_mae": 60.4,
+        "peak_pct": 3.21
+      },
+      "gru": {
+        "mae": 65.3,
+        "wape": 5.01,
+        "bias": -2.5,
+        "peak_mae": 45.6,
+        "peak_pct": 2.46
+      },
+      "tf": {
+        "mae": 64.2,
+        "wape": 4.92,
+        "bias": 1.4,
+        "peak_mae": 53.0,
+        "peak_pct": 2.84
+      },
+      "blend": {
+        "mae": 65.1,
+        "wape": 4.99,
+        "bias": 6.3,
+        "peak_mae": 47.3,
+        "peak_pct": 2.53
+      }
+    },
+    "TAS1": {
+      "naive": {
+        "mae": 81.8,
+        "wape": 7.41,
+        "bias": 1.7,
+        "peak_mae": 78.7,
+        "peak_pct": 6.09
+      },
+      "xgb": {
+        "mae": 41.9,
+        "wape": 3.8,
+        "bias": 10.5,
+        "peak_mae": 39.7,
+        "peak_pct": 3.16
+      },
+      "gru": {
+        "mae": 38.5,
+        "wape": 3.49,
+        "bias": 12.1,
+        "peak_mae": 35.4,
+        "peak_pct": 2.83
+      },
+      "tf": {
+        "mae": 40.2,
+        "wape": 3.64,
+        "bias": 12.3,
+        "peak_mae": 36.1,
+        "peak_pct": 2.89
+      },
+      "blend": {
+        "mae": 38.4,
+        "wape": 3.47,
+        "bias": 11.6,
+        "peak_mae": 34.9,
+        "peak_pct": 2.79
+      }
+    }
+  },
+  "seeds": {
+    "gru": {
+      "NSW1": {
+        "mean": 3.11,
+        "sd": 0.06,
+        "n": 5
+      },
+      "QLD1": {
+        "mean": 2.37,
+        "sd": 0.02,
+        "n": 5
+      },
+      "VIC1": {
+        "mean": 4.7,
+        "sd": 0.17,
+        "n": 5
+      },
+      "SA1": {
+        "mean": 6.08,
+        "sd": 0.15,
+        "n": 5
+      },
+      "TAS1": {
+        "mean": 5.18,
+        "sd": 0.22,
+        "n": 5
+      }
+    },
+    "tf": {
+      "NSW1": {
+        "mean": 2.94,
+        "sd": 0.04,
+        "n": 5
+      },
+      "QLD1": {
+        "mean": 2.33,
+        "sd": 0.02,
+        "n": 5
+      },
+      "VIC1": {
+        "mean": 4.66,
+        "sd": 0.16,
+        "n": 5
+      },
+      "SA1": {
+        "mean": 5.87,
+        "sd": 0.11,
+        "n": 5
+      },
+      "TAS1": {
+        "mean": 5.07,
+        "sd": 0.18,
+        "n": 5
+      }
+    }
+  },
+  "test_fc": {
+    "NSW1": {
+      "naive": {
+        "mae": 706.8,
+        "wape": 9.43,
+        "bias": 33.5,
+        "peak_mae": 816.4,
+        "peak_pct": 8.59
+      },
+      "xgb": {
+        "mae": 283.9,
+        "wape": 3.79,
+        "bias": 37.2,
+        "peak_mae": 252.7,
+        "peak_pct": 2.61
+      },
+      "gru": {
+        "mae": 239.2,
+        "wape": 3.19,
+        "bias": 14.9,
+        "peak_mae": 202.5,
+        "peak_pct": 2.09
+      },
+      "tf": {
+        "mae": 228.6,
+        "wape": 3.05,
+        "bias": -19.3,
+        "peak_mae": 206.9,
+        "peak_pct": 2.14
+      },
+      "blend": {
+        "mae": 228.1,
+        "wape": 3.04,
+        "bias": 10.9,
+        "peak_mae": 198.1,
+        "peak_pct": 2.04
+      }
+    },
+    "QLD1": {
+      "naive": {
+        "mae": 414.3,
+        "wape": 6.78,
+        "bias": 3.0,
+        "peak_mae": 360.9,
+        "peak_pct": 4.43
+      },
+      "xgb": {
+        "mae": 185.2,
+        "wape": 3.03,
+        "bias": 56.8,
+        "peak_mae": 144.5,
+        "peak_pct": 1.79
+      },
+      "gru": {
+        "mae": 153.3,
+        "wape": 2.51,
+        "bias": 15.6,
+        "peak_mae": 125.7,
+        "peak_pct": 1.57
+      },
+      "tf": {
+        "mae": 149.7,
+        "wape": 2.45,
+        "bias": -2.2,
+        "peak_mae": 135.6,
+        "peak_pct": 1.72
+      },
+      "blend": {
+        "mae": 147.9,
+        "wape": 2.42,
+        "bias": 23.4,
+        "peak_mae": 124.6,
+        "peak_pct": 1.56
+      }
+    },
+    "VIC1": {
+      "naive": {
+        "mae": 573.9,
+        "wape": 11.29,
+        "bias": 15.8,
+        "peak_mae": 554.1,
+        "peak_pct": 8.66
+      },
+      "xgb": {
+        "mae": 288.8,
+        "wape": 5.68,
+        "bias": -113.4,
+        "peak_mae": 369.6,
+        "peak_pct": 5.4
+      },
+      "gru": {
+        "mae": 248.5,
+        "wape": 4.89,
+        "bias": -127.9,
+        "peak_mae": 297.1,
+        "peak_pct": 4.39
+      },
+      "tf": {
+        "mae": 246.2,
+        "wape": 4.84,
+        "bias": -143.2,
+        "peak_mae": 284.0,
+        "peak_pct": 4.17
+      },
+      "blend": {
+        "mae": 245.1,
+        "wape": 4.82,
+        "bias": -128.1,
+        "peak_mae": 317.2,
+        "peak_pct": 4.65
+      }
+    },
+    "SA1": {
+      "naive": {
+        "mae": 231.0,
+        "wape": 17.54,
+        "bias": 9.5,
+        "peak_mae": 190.1,
+        "peak_pct": 10.12
+      },
+      "xgb": {
+        "mae": 99.3,
+        "wape": 7.54,
+        "bias": -0.2,
+        "peak_mae": 72.2,
+        "peak_pct": 3.83
+      },
+      "gru": {
+        "mae": 87.8,
+        "wape": 6.67,
+        "bias": -11.4,
+        "peak_mae": 59.9,
+        "peak_pct": 3.23
+      },
+      "tf": {
+        "mae": 83.2,
+        "wape": 6.32,
+        "bias": -5.7,
+        "peak_mae": 55.8,
+        "peak_pct": 2.98
+      },
+      "blend": {
+        "mae": 85.3,
+        "wape": 6.48,
+        "bias": -5.7,
+        "peak_mae": 59.0,
+        "peak_pct": 3.15
+      }
+    },
+    "TAS1": {
+      "naive": {
+        "mae": 77.3,
+        "wape": 7.49,
+        "bias": 3.1,
+        "peak_mae": 73.6,
+        "peak_pct": 6.09
+      },
+      "xgb": {
+        "mae": 60.1,
+        "wape": 5.82,
+        "bias": 42.8,
+        "peak_mae": 51.8,
+        "peak_pct": 4.37
+      },
+      "gru": {
+        "mae": 57.8,
+        "wape": 5.6,
+        "bias": 44.1,
+        "peak_mae": 56.2,
+        "peak_pct": 4.74
+      },
+      "tf": {
+        "mae": 56.8,
+        "wape": 5.51,
+        "bias": 41.2,
+        "peak_mae": 57.2,
+        "peak_pct": 4.84
+      },
+      "blend": {
+        "mae": 56.5,
+        "wape": 5.48,
+        "bias": 42.7,
+        "peak_mae": 52.6,
+        "peak_pct": 4.44
+      }
+    }
+  },
+  "test_all": {
+    "naive": {
+      "mae": 400.7,
+      "wape": 9.52,
+      "bias": 13.0,
+      "peak_mae": 781.9,
+      "peak_pct": 8.13
+    },
+    "xgb": {
+      "mae": 174.2,
+      "wape": 4.14,
+      "bias": 3.0,
+      "peak_mae": 222.3,
+      "peak_pct": 2.28
+    },
+    "gru": {
+      "mae": 146.6,
+      "wape": 3.48,
+      "bias": -14.8,
+      "peak_mae": 169.8,
+      "peak_pct": 1.75
+    },
+    "tf": {
+      "mae": 140.7,
+      "wape": 3.34,
+      "bias": -28.2,
+      "peak_mae": 178.5,
+      "peak_pct": 1.85
+    },
+    "blend": {
+      "mae": 141.2,
+      "wape": 3.35,
+      "bias": -13.3,
+      "peak_mae": 165.2,
+      "peak_pct": 1.7
+    }
+  },
+  "test_fc_all": {
+    "naive": {
+      "mae": 400.7,
+      "wape": 9.52,
+      "bias": 13.0,
+      "peak_mae": 781.9,
+      "peak_pct": 8.13
+    },
+    "xgb": {
+      "mae": 183.4,
+      "wape": 4.36,
+      "bias": 4.7,
+      "peak_mae": 247.1,
+      "peak_pct": 2.53
+    },
+    "gru": {
+      "mae": 157.3,
+      "wape": 3.74,
+      "bias": -12.9,
+      "peak_mae": 205.9,
+      "peak_pct": 2.12
+    },
+    "tf": {
+      "mae": 152.9,
+      "wape": 3.63,
+      "bias": -25.8,
+      "peak_mae": 212.0,
+      "peak_pct": 2.18
+    },
+    "blend": {
+      "mae": 152.6,
+      "wape": 3.62,
+      "bias": -11.4,
+      "peak_mae": 200.9,
+      "peak_pct": 2.06
+    }
+  },
+  "gru_seeds": {
+    "NSW1": {
+      "mean": 3.11,
+      "sd": 0.06,
+      "n": 5
+    },
+    "QLD1": {
+      "mean": 2.37,
+      "sd": 0.02,
+      "n": 5
+    },
+    "VIC1": {
+      "mean": 4.7,
+      "sd": 0.17,
+      "n": 5
+    },
+    "SA1": {
+      "mean": 6.08,
+      "sd": 0.15,
+      "n": 5
+    },
+    "TAS1": {
+      "mean": 5.18,
+      "sd": 0.22,
+      "n": 5
+    }
+  },
+  "intervals": {
+    "model": "tf",
+    "reanalysis": {
+      "80": {
+        "all": 73.8,
+        "NSW1": 77.1,
+        "QLD1": 79.8,
+        "VIC1": 62.9,
+        "SA1": 75.6,
+        "TAS1": 73.7,
+        "width_mw": {
+          "NSW1": 615.0,
+          "QLD1": 402.0,
+          "VIC1": 519.0,
+          "SA1": 195.0,
+          "TAS1": 123.0
+        }
+      },
+      "90": {
+        "all": 85.1,
+        "NSW1": 87.0,
+        "QLD1": 89.7,
+        "VIC1": 75.8,
+        "SA1": 87.6,
+        "TAS1": 85.2,
+        "width_mw": {
+          "NSW1": 823.0,
+          "QLD1": 534.0,
+          "VIC1": 698.0,
+          "SA1": 268.0,
+          "TAS1": 159.0
+        }
+      }
+    },
+    "forecast": {
+      "80": {
+        "all": 70.2,
+        "NSW1": 74.5,
+        "QLD1": 76.1,
+        "VIC1": 60.6,
+        "SA1": 71.3,
+        "TAS1": 68.6,
+        "width_mw": {
+          "NSW1": 615.0,
+          "QLD1": 402.0,
+          "VIC1": 519.0,
+          "SA1": 195.0,
+          "TAS1": 123.0
+        }
+      },
+      "90": {
+        "all": 81.9,
+        "NSW1": 84.9,
+        "QLD1": 86.9,
+        "VIC1": 72.9,
+        "SA1": 83.8,
+        "TAS1": 80.8,
+        "width_mw": {
+          "NSW1": 823.0,
+          "QLD1": 534.0,
+          "VIC1": 698.0,
+          "SA1": 268.0,
+          "TAS1": 159.0
+        }
+      }
+    }
+  },
+  "period": {
+    "train": [
+      "2020-01-08",
+      "2024-06-30"
+    ],
+    "val": [
+      "2024-07-01",
+      "2025-06-30"
+    ],
+    "test": [
+      "2025-07-01",
+      "2026-10-31"
+    ]
+  },
+  "xgb_params": {
+    "NSW1": {
+      "max_depth": 4,
+      "learning_rate": 0.05,
+      "min_child_weight": 5,
+      "val_wape": 3.623,
+      "trees": 2056,
+      "top_features": {
+        "lag_24": 0.492000013589859,
+        "lag_168": 0.11599999666213989,
+        "offday": 0.0989999994635582,
+        "cdd": 0.032999999821186066,
+        "dow": 0.024000000208616257,
+        "tmean_day": 0.024000000208616257
+      }
+    },
+    "QLD1": {
+      "max_depth": 4,
+      "learning_rate": 0.05,
+      "min_child_weight": 5,
+      "val_wape": 2.796,
+      "trees": 1901,
+      "top_features": {
+        "lag_24": 0.5479999780654907,
+        "lag_168": 0.14499999582767487,
+        "offday": 0.07000000029802322,
+        "dow": 0.026000000536441803,
+        "hour": 0.02199999988079071,
+        "shortwave_radiation": 0.019999999552965164
+      }
+    },
+    "VIC1": {
+      "max_depth": 4,
+      "learning_rate": 0.05,
+      "min_child_weight": 5,
+      "val_wape": 4.807,
+      "trees": 2380,
+      "top_features": {
+        "lag_24": 0.328000009059906,
+        "offday": 0.16599999368190765,
+        "lag_168": 0.13300000131130219,
+        "cdd": 0.052000001072883606,
+        "temperature_2m": 0.04699999839067459,
+        "shortwave_radiation": 0.035999998450279236
+      }
+    },
+    "SA1": {
+      "max_depth": 6,
+      "learning_rate": 0.05,
+      "min_child_weight": 5,
+      "val_wape": 6.398,
+      "trees": 874,
+      "top_features": {
+        "lag_24": 0.367000013589859,
+        "shortwave_radiation": 0.12099999934434891,
+        "offday": 0.0860000029206276,
+        "lag_168": 0.07800000160932541,
+        "cdd": 0.05700000002980232,
+        "tmean_day": 0.04399999976158142
+      }
+    },
+    "TAS1": {
+      "max_depth": 6,
+      "learning_rate": 0.05,
+      "min_child_weight": 5,
+      "val_wape": 3.796,
+      "trees": 496,
+      "top_features": {
+        "lag_24": 0.5419999957084656,
+        "lag_48": 0.09000000357627869,
+        "lag_168": 0.0820000022649765,
+        "offday": 0.028999999165534973,
+        "last_obs": 0.026000000536441803,
+        "shortwave_radiation": 0.02500000037252903
+      }
+    }
+  }
+}

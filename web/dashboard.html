@@ -1,0 +1,393 @@
+<title>NEM Demand Forecast</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..800&family=Public+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root {
+  --paper: #F1F4F3;
+  --surface: #FFFFFF;
+  --ink: #16222B;
+  --muted: #5E6A72;
+  --rule: #D7DDDB;
+  --xgb: #1D6F8C;
+  --gru: #BF5B26;
+  --tf: #7A4E9C;
+  --blend: #557A33;
+  --naive: #98A2A7;
+  --map-lo: #DCEBEF;
+  --map-hi: #1D5B73;
+  --map-off: #E6EAE8;
+  --good: #2F7A4B;
+  --display: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --body: "Public Sans", "Helvetica Neue", Arial, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #0E1418; --surface: #151D22; --ink: #E3E8E9; --muted: #93A0A7; --rule: #26323A;
+    --xgb: #5DB0CE; --gru: #E58C57; --tf: #B892DA; --blend: #92B86C; --naive: #6C787E;
+    --map-lo: #1D3540; --map-hi: #7CC3DC; --map-off: #1B2429; --good: #7BC496;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #0E1418; --surface: #151D22; --ink: #E3E8E9; --muted: #93A0A7; --rule: #26323A;
+  --xgb: #5DB0CE; --gru: #E58C57; --tf: #B892DA; --blend: #92B86C; --naive: #6C787E;
+  --map-lo: #1D3540; --map-hi: #7CC3DC; --map-off: #1B2429; --good: #7BC496;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--paper); color: var(--ink); font-family: var(--body); font-size: 15px; line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 28px 48px;
+}
+.wrap { max-width: 1180px; margin: 0 auto; display: grid; gap: 28px; }
+header { display: grid; gap: 10px; }
+.eyebrow { font-family: var(--mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+h1 { font-family: var(--display); font-stretch: 112%; font-weight: 750; font-size: clamp(26px, 4vw, 40px); line-height: 1.1; margin: 0; text-wrap: balance; }
+.lede { margin: 0; max-width: 68ch; color: var(--muted); }
+.stats { display: flex; flex-wrap: wrap; gap: 10px 32px; padding-top: 6px; }
+.stat { display: grid; gap: 0; }
+.stat b { font-family: var(--display); font-stretch: 110%; font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.stat span { font-size: 13px; color: var(--muted); }
+.panel { background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; padding: 18px; min-width: 0; }
+h2 { font-family: var(--display); font-stretch: 108%; font-weight: 650; font-size: 17px; margin: 0; }
+.panel-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px 16px; margin-bottom: 10px; }
+.note { font-size: 13px; color: var(--muted); margin: 0; }
+.main { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); gap: 20px; }
+.duo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; }
+@media (max-width: 880px) { .main, .duo { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 560px) {
+  #map { height: 300px; }
+  .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 20px; }
+  .stat b { font-size: 22px; }
+}
+#map { height: 400px; }
+#trace { height: 360px; }
+#hour, #scatter { height: 260px; }
+.controls { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip {
+  font: 500 13px var(--body); color: var(--ink); background: transparent; border: 1px solid var(--rule);
+  border-radius: 999px; padding: 4px 11px; cursor: pointer; display: inline-flex; align-items: center; gap: 7px;
+}
+.chip[aria-pressed="true"] { border-color: var(--ink); }
+.chip:focus-visible { outline: 2px solid var(--xgb); outline-offset: 2px; }
+.chip i { width: 10px; height: 3px; border-radius: 2px; display: inline-block; }
+.chip[aria-pressed="false"] i { opacity: .35; }
+.region-name { font-family: var(--display); font-stretch: 108%; font-weight: 650; }
+.table-wrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; font-variant-numeric: tabular-nums; }
+th, td { padding: 8px 10px; text-align: right; border-bottom: 1px solid var(--rule); white-space: nowrap; }
+th:first-child, td:first-child { text-align: left; }
+thead th { font-weight: 600; font-size: 12px; color: var(--muted); letter-spacing: .03em; }
+tbody tr { cursor: pointer; }
+tbody tr:hover td { background: color-mix(in srgb, var(--paper) 60%, transparent); }
+tbody tr.sel td:first-child { box-shadow: inset 3px 0 0 var(--ink); }
+td.best { font-weight: 650; color: var(--good); }
+td.num { font-family: var(--mono); font-size: 13px; }
+.group { border-left: 1px solid var(--rule); }
+footer { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 20px 40px; font-size: 14px; color: var(--muted); border-top: 1px solid var(--rule); padding-top: 20px; }
+footer h3 { font-family: var(--display); font-stretch: 108%; font-size: 14px; color: var(--ink); margin: 0 0 6px; font-weight: 650; }
+footer ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+footer a { color: var(--xgb); }
+@media (max-width: 700px) { footer { grid-template-columns: minmax(0, 1fr); } }
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Australian National Electricity Market · day-ahead load forecast</div>
+    <h1>Tomorrow's electricity demand, hour by hour, for five NEM regions</h1>
+    <p class="lede">Each forecast is made at midnight for the next 24 hours, from demand up to the previous day and the weather for the target day. Results below are for <span id="test-period"></span>, a period the models never saw during training or tuning. The headline model was picked on the validation year, before looking at the test period, and was also re-scored with the weather forecasts that were available at the time.</p>
+    <div class="stats" id="stats"></div>
+  </header>
+
+  <section class="main">
+    <div class="panel">
+      <div class="panel-head">
+        <h2>Error by region</h2>
+        <p class="note">WAPE. Click a region.</p>
+      </div>
+      <div class="controls" id="map-models"></div>
+      <div id="map" role="img" aria-label="Map of NEM regions coloured by forecast error"></div>
+    </div>
+    <div class="panel">
+      <div class="panel-head">
+        <h2><span class="region-name" id="trace-title"></span> · actual vs forecast</h2>
+        <div class="controls" id="weeks"></div>
+      </div>
+      <div class="controls" id="toggles" style="margin-bottom:6px"></div>
+      <div id="trace" role="img" aria-label="Hourly demand and forecasts"></div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>Scores on the test period</h2>
+      <p class="note">Lower is better. Green marks the best model in each row.</p>
+    </div>
+    <div class="table-wrap"><table id="scores"></table></div>
+  </section>
+
+  <section class="duo">
+    <div class="panel">
+      <div class="panel-head"><h2>With real weather forecasts</h2><p class="note" id="fc-note"></p></div>
+      <p class="note" style="margin-bottom:10px">Models are trained on reanalysis weather. Here the test period is scored again with the forecasts issued the day before each target hour, as a live system would have them.</p>
+      <div class="table-wrap"><table id="fc"></table></div>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><h2>Prediction intervals</h2><p class="note" id="iv-note"></p></div>
+      <p class="note" style="margin-bottom:10px">Interval limits come from the headline model's errors on the validation year, per region and hour of day. The table shows how many test hours fell inside, with reanalysis weather and with forecast weather (fcst wx), and the average width of the 80% band.</p>
+      <div class="table-wrap"><table id="iv"></table></div>
+    </div>
+  </section>
+
+  <section class="duo">
+    <div class="panel">
+      <div class="panel-head"><h2>Error by hour of day</h2><p class="note" id="hour-note"></p></div>
+      <div id="hour" role="img" aria-label="Error by hour of day"></div>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><h2>Daily demand vs temperature</h2><p class="note" id="scatter-note"></p></div>
+      <div id="scatter" role="img" aria-label="Daily mean demand against daily mean temperature"></div>
+    </div>
+  </section>
+
+  <footer>
+    <div>
+      <h3>Method</h3>
+      <ul>
+        <li><b>Same hour last week</b> is the reference a forecast has to beat.</li>
+        <li><b>XGBoost</b>: one model per region on calendar, holiday, lagged-demand and weather features.</li>
+        <li><b>GRU</b>: one encoder-decoder network for all regions. It reads the past week and the next day's weather.</li>
+        <li><b>Transformer</b>: one encoder for all regions. Each past day is one token and each target hour is one token, so attention can link a target hour to any day of the past week. GRU and Transformer are each the mean of <span id="n-seeds"></span> training runs.</li>
+        <li><b>Average</b>: mean of XGBoost, GRU and Transformer.</li>
+        <li>Training data from Jan 2020 to Jun 2024, validation (early stopping and settings) from Jul 2024 to Jun 2025, test from Jul 2025.</li>
+        <li>Training uses ERA5 reanalysis weather. The test period is scored twice: with reanalysis, and with Open-Meteo's archived forecasts issued the day before. One weather point per region, at the capital city.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Data and code</h3>
+      <ul>
+        <li>Demand: <a href="https://aemo.com.au/energy-systems/electricity/national-electricity-market-nem/data-nem/aggregated-data" target="_blank" rel="noopener">AEMO aggregated price and demand</a> (operational demand, 5- and 30-minute).</li>
+        <li>Weather: <a href="https://open-meteo.com/en/docs/historical-weather-api" target="_blank" rel="noopener">Open-Meteo historical API</a> (ERA5) and <a href="https://open-meteo.com/en/docs/previous-runs-api" target="_blank" rel="noopener">previous-runs API</a> (archived forecasts).</li>
+        <li>Boundaries: <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">Natural Earth</a>.</li>
+        <li>Code: <a href="https://github.com/ryminhsu/nem-demand-forecast" target="_blank" rel="noopener">github.com/ryminhsu/nem-demand-forecast</a></li>
+        <li>Han Xu, Brisbane</li>
+      </ul>
+    </div>
+  </footer>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.5.0/echarts.min.js"></script>
+<script>/*DATA*/</script>
+<script>/*GEO*/</script>
+<script>
+(function () {
+  const D = window.NEM, REG = ["NSW1", "QLD1", "VIC1", "SA1", "TAS1"];
+  const SHORT = { NSW1: "NSW", QLD1: "QLD", VIC1: "VIC", SA1: "SA", TAS1: "TAS" };
+  const MODELS = ["naive", "xgb", "gru", "tf", "blend"], FITTED = ["xgb", "gru", "tf", "blend"];
+  const state = { region: "NSW1", model: D.default_model, show: { naive: true, xgb: true, gru: true, tf: true, blend: false }, week: "peak" };
+  const DISPLAY = '"Archivo", "Helvetica Neue", Arial, sans-serif', BODY = '"Public Sans", "Helvetica Neue", Arial, sans-serif';
+  const css = n => getComputedStyle(document.documentElement).getPropertyValue("--" + n).trim();
+  const fmt = (x, d = 1) => x.toLocaleString("en-AU", { minimumFractionDigits: d, maximumFractionDigits: d });
+  const HOUR = 3600e3;
+  const tOf = (r, i) => Date.parse(D.regions[r].start.replace(" ", "T") + "+10:00") + i * HOUR;
+  const dateStr = s => new Date(s + "T00:00:00+10:00").toLocaleDateString("en-AU", { month: "short", year: "numeric", timeZone: "Australia/Brisbane" });
+
+  echarts.registerMap("aus", window.AUS_GEO);
+  const charts = {};
+  ["map", "trace", "hour", "scatter"].forEach(id => charts[id] = echarts.init(document.getElementById(id), null, { renderer: "canvas" }));
+  addEventListener("resize", () => Object.values(charts).forEach(c => c.resize()));
+
+  document.getElementById("test-period").textContent = dateStr(D.period.test[0]) + " to " + dateStr(D.period.test[1]);
+  document.getElementById("n-seeds").textContent = D.regions.NSW1.seeds.gru.n;
+
+  // summary strip
+  const all = D.test_all, M0 = D.default_model, gain = (1 - all[M0].wape / all.naive.wape) * 100;
+  document.getElementById("stats").innerHTML = [
+    [fmt(all[M0].wape, 1) + "%", "average hourly error, all regions (" + D.labels[M0] + ")"],
+    [fmt(gain, 0) + "%", "lower error than same hour last week"],
+    [fmt(D.test_fc_all[M0].wape, 1) + "%", "the same, with real day-before weather forecasts"],
+    [fmt(all[M0].peak_pct, 1) + "%", "average error on the daily peak"],
+  ].map(([b, s]) => `<div class="stat"><b>${b}</b><span>${s}</span></div>`).join("");
+
+  // week buttons
+  const weeks = document.getElementById("weeks");
+  [["peak", "Peak-demand week"], ["latest", "Latest week"], ["all", "Whole period"]].forEach(([k, l]) => {
+    const b = document.createElement("button"); b.className = "chip"; b.textContent = l; b.id = "week-" + k;
+    b.onclick = () => { state.week = k; drawTrace(); syncChips(); }; weeks.appendChild(b);
+  });
+  const toggles = document.getElementById("toggles");
+  MODELS.forEach(m => {
+    const b = document.createElement("button"); b.className = "chip"; b.id = "show-" + m;
+    b.innerHTML = `<i style="background:var(--${m})"></i>${D.labels[m]}`;
+    b.onclick = () => { state.show[m] = !state.show[m]; drawTrace(); syncChips(); };
+    toggles.appendChild(b);
+  });
+  const mapModels = document.getElementById("map-models");
+  FITTED.forEach(m => {
+    const b = document.createElement("button"); b.className = "chip"; b.id = "map-" + m;
+    b.textContent = D.short[m];
+    b.onclick = () => { state.model = m; drawMap(); syncChips(); };
+    mapModels.appendChild(b);
+  });
+  function syncChips() {
+    FITTED.forEach(m => document.getElementById("map-" + m).setAttribute("aria-pressed", state.model === m));
+    MODELS.forEach(m => document.getElementById("show-" + m).setAttribute("aria-pressed", state.show[m]));
+    ["peak", "latest", "all"].forEach(k => document.getElementById("week-" + k).setAttribute("aria-pressed", state.week === k));
+  }
+
+  const axisStyle = () => ({
+    axisLine: { lineStyle: { color: css("rule") } }, axisTick: { show: false },
+    axisLabel: { color: css("muted"), fontFamily: BODY, fontSize: 11 },
+    splitLine: { lineStyle: { color: css("rule"), opacity: .6 } },
+  });
+  const tip = () => ({ backgroundColor: css("surface"), borderColor: css("rule"), textStyle: { color: css("ink"), fontFamily: BODY, fontSize: 12 } });
+
+  function drawMap() {
+    const vals = REG.map(r => D.regions[r].metrics[state.model].wape);
+    const lo = Math.min(...vals), hi = Math.max(...vals);
+    const data = REG.map(r => {
+      const v = D.regions[r].metrics[state.model].wape, t = (v - lo) / Math.max(hi - lo, 1e-9);
+      return { name: r, value: v, label: { color: t > 0.55 ? css("surface") : css("ink") } };
+    });
+    charts.map.setOption({
+      tooltip: { ...tip(), formatter: p => p.value == null || isNaN(p.value) ? "Not in the NEM" : `<b>${D.regions[p.name].name}</b><br>WAPE ${fmt(p.value, 2)}%<br>MAE ${fmt(D.regions[p.name].metrics[state.model].mae, 0)} MW` },
+      visualMap: { show: false, min: lo, max: hi, inRange: { color: [css("map-lo"), css("map-hi")] } },
+      series: [{
+        type: "map", map: "aus", nameProperty: "region", roam: false, selectedMode: false,
+        aspectScale: 0.88, layoutCenter: ["50%", "50%"], layoutSize: "98%",
+        itemStyle: { areaColor: css("map-off"), borderColor: css("surface"), borderWidth: 1 },
+        emphasis: { itemStyle: { areaColor: null, borderColor: css("ink"), borderWidth: 1.5 }, label: { show: true } },
+        label: {
+          show: true, fontFamily: DISPLAY, fontWeight: 700, fontSize: 12, color: css("ink"),
+          formatter: p => SHORT[p.name] ? `${SHORT[p.name]}\n${fmt(p.value, 1)}%` : "",
+        },
+        regions: [{ name: state.region, itemStyle: { borderColor: css("ink"), borderWidth: 2 } }],
+        data,
+      }],
+    }, true);
+  }
+  charts.map.on("click", p => { if (SHORT[p.name]) select(p.name); });
+
+  function weekRange(r) {
+    const s = D.regions[r].series, n = s.demand.length;
+    if (state.week === "all") return [0, n - 1];
+    if (state.week === "latest") return [n - 168, n - 1];
+    let best = 0, bi = 0;
+    s.demand.forEach((v, i) => { if (v != null && v > best) { best = v; bi = i; } });
+    const a = Math.max(0, Math.min(n - 168, bi - 96));
+    return [a, a + 167];
+  }
+
+  function drawTrace() {
+    const r = state.region, s = D.regions[r].series;
+    document.getElementById("trace-title").textContent = D.regions[r].name;
+    const [a, b] = weekRange(r);
+    const pts = k => s[k].map((v, i) => [tOf(r, i), v]);
+    const base = s.lo.map((v, i) => [tOf(r, i), v]), width = s.hi.map((v, i) => [tOf(r, i), v == null || s.lo[i] == null ? null : v - s.lo[i]]);
+    const series = [
+      { name: "lo", type: "line", data: base, stack: "band", showSymbol: false, lineStyle: { opacity: 0 }, tooltip: { show: false }, silent: true },
+      { name: "80% interval", type: "line", data: width, stack: "band", showSymbol: false, lineStyle: { opacity: 0 }, silent: true,
+        areaStyle: { color: css(D.default_model), opacity: .14 } },
+      { name: "Actual", type: "line", data: pts("demand"), showSymbol: false, sampling: "lttb",
+      lineStyle: { color: css("ink"), width: 2 }, itemStyle: { color: css("ink") }, z: 5 }];
+    MODELS.filter(m => state.show[m]).forEach(m => series.push({
+      name: D.labels[m], type: "line", data: pts(m), showSymbol: false, sampling: "lttb",
+      lineStyle: { color: css(m), width: 1.4, type: m === "naive" ? "dashed" : "solid" }, itemStyle: { color: css(m) },
+    }));
+    charts.trace.setOption({
+      animation: false, grid: { left: 56, right: 12, top: 12, bottom: 64 },
+      tooltip: { ...tip(), trigger: "axis", formatter: ps => {
+        const i = ps[0].dataIndex, rows = ps.filter(p => p.seriesName !== "lo" && p.seriesName !== "80% interval")
+          .map(p => `${p.marker}${p.seriesName} <b>${p.value[1] == null ? "–" : fmt(p.value[1], 0)}</b> MW`);
+        if (s.lo[i] != null) rows.push(`80% interval ${fmt(s.lo[i], 0)} – ${fmt(s.hi[i], 0)} MW`);
+        return new Date(ps[0].value[0]).toLocaleString("en-AU", { timeZone: "Australia/Brisbane", weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) + "<br>" + rows.join("<br>");
+      } },
+      xAxis: { type: "time", ...axisStyle(), splitLine: { show: false },
+        axisLabel: { ...axisStyle().axisLabel, hideOverlap: true, formatter: { year: "{yyyy}", month: "{MMM} {yyyy}", day: "{d} {MMM}", hour: "{HH}:{mm}" } } },
+      yAxis: { type: "value", scale: true, name: "MW", nameTextStyle: { color: css("muted") }, ...axisStyle() },
+      dataZoom: [
+        { type: "inside", startValue: tOf(r, a), endValue: tOf(r, b) },
+        { type: "slider", height: 22, bottom: 8, startValue: tOf(r, a), endValue: tOf(r, b),
+          borderColor: css("rule"), fillerColor: "rgba(120,140,150,.15)", textStyle: { color: css("muted") },
+          dataBackground: { lineStyle: { color: css("muted") }, areaStyle: { color: css("rule") } } },
+      ],
+      series,
+    }, true);
+  }
+
+  function drawTable() {
+    const cols = [["wape", "WAPE %", 2], ["mae", "MAE MW", 0], ["peak_pct", "Peak error %", 2]];
+    let h = "<thead><tr><th>Region</th>" + cols.map(([, l]) => `<th class="group" colspan="${MODELS.length}">${l}</th>`).join("") + "</tr><tr><th></th>" +
+      cols.map(() => MODELS.map((m, i) => `<th${i === 0 ? ' class="group"' : ""}>${{ naive: "Last wk", xgb: "XGB", gru: "GRU", tf: "Transf.", blend: "Avg" }[m]}</th>`).join("")).join("") + "</tr></thead><tbody>";
+    REG.forEach(r => {
+      const M = D.regions[r].metrics;
+      h += `<tr data-r="${r}" class="${r === state.region ? "sel" : ""}"><td>${D.regions[r].name}</td>`;
+      cols.forEach(([k, , d]) => {
+        const best = Math.min(...MODELS.map(m => M[m][k]));
+        MODELS.forEach((m, i) => h += `<td class="num${M[m][k] === best ? " best" : ""}${i === 0 ? " group" : ""}">${fmt(M[m][k], d)}</td>`);
+      });
+      h += "</tr>";
+    });
+    const t = document.getElementById("scores");
+    t.innerHTML = h + "</tbody>";
+    t.querySelectorAll("tbody tr").forEach(tr => tr.onclick = () => select(tr.dataset.r));
+  }
+
+  function drawHour() {
+    const r = state.region, B = D.regions[r].by_hour;
+    document.getElementById("hour-note").textContent = D.regions[r].name + ", WAPE %";
+    charts.hour.setOption({
+      animation: false, grid: { left: 40, right: 10, top: 14, bottom: 30 },
+      tooltip: { ...tip(), trigger: "axis", valueFormatter: v => fmt(v, 2) + "%" },
+      xAxis: { type: "category", data: [...Array(24).keys()].map(h => String(h).padStart(2, "0")), ...axisStyle(), splitLine: { show: false } },
+      yAxis: { type: "value", ...axisStyle() },
+      series: MODELS.map(m => ({ name: D.labels[m], type: "line", data: B[m], showSymbol: false,
+        lineStyle: { color: css(m), width: m === "blend" ? 2 : 1.3, type: m === "naive" ? "dashed" : "solid" }, itemStyle: { color: css(m) } })),
+    }, true);
+  }
+
+  function drawScatter() {
+    const r = state.region;
+    document.getElementById("scatter-note").textContent = D.regions[r].name + ", one dot per day, 2020 to 2026";
+    charts.scatter.setOption({
+      animation: false, grid: { left: 56, right: 12, top: 14, bottom: 38 },
+      tooltip: { ...tip(), formatter: p => `${fmt(p.value[0], 1)} °C · ${fmt(p.value[1], 0)} MW` },
+      xAxis: { type: "value", name: "°C", nameLocation: "end", nameTextStyle: { color: css("muted") }, scale: true, ...axisStyle() },
+      yAxis: { type: "value", name: "MW", nameTextStyle: { color: css("muted") }, scale: true, ...axisStyle() },
+      series: [{ type: "scatter", data: D.regions[r].scatter, symbolSize: 3.5, itemStyle: { color: css("xgb"), opacity: .45 } }],
+    }, true);
+  }
+
+  function drawFc() {
+    const r = state.region, A = D.regions[r].metrics, F = D.regions[r].fc;
+    document.getElementById("fc-note").textContent = D.regions[r].name + ", WAPE %";
+    let h = "<thead><tr><th>Model</th><th>Reanalysis</th><th>Forecast</th><th>Change</th></tr></thead><tbody>";
+    FITTED.forEach(m => {
+      h += `<tr><td>${D.labels[m]}</td><td class="num">${fmt(A[m].wape, 2)}</td><td class="num">${fmt(F[m].wape, 2)}</td><td class="num">+${fmt(F[m].wape - A[m].wape, 2)}</td></tr>`;
+    });
+    h += `<tr><td>${D.labels.naive}</td><td class="num">${fmt(A.naive.wape, 2)}</td><td class="num">${fmt(A.naive.wape, 2)}</td><td class="num">no weather</td></tr>`;
+    document.getElementById("fc").innerHTML = h + "</tbody>";
+  }
+
+  function drawIv() {
+    const I = D.intervals;
+    document.getElementById("iv-note").textContent = D.labels[I.model] + ", share of test hours inside";
+    let h = "<thead><tr><th>Region</th><th>80%</th><th>80%, fcst wx</th><th>90%, fcst wx</th><th>Band</th></tr></thead><tbody>";
+    REG.concat(["all"]).forEach(r => {
+      const nm = r === "all" ? "All regions" : D.regions[r].name;
+      const w = r === "all" ? "" : fmt(I.reanalysis["80"].width_mw[r], 0) + " MW";
+      h += `<tr${r === state.region ? ' class="sel"' : ""}><td>${nm}</td><td class="num">${fmt(I.reanalysis["80"][r], 1)}%</td><td class="num">${fmt(I.forecast["80"][r], 1)}%</td><td class="num">${fmt(I.forecast["90"][r], 1)}%</td><td class="num">${w}</td></tr>`;
+    });
+    document.getElementById("iv").innerHTML = h + "</tbody>";
+  }
+
+  function select(r) { state.region = r; drawAll(); }
+  function drawAll() { drawMap(); drawTrace(); drawTable(); drawFc(); drawIv(); drawHour(); drawScatter(); syncChips(); }
+  drawAll();
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", drawAll);
+  new MutationObserver(drawAll).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+})();
+</script>

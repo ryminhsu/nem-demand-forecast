@@ -1,0 +1,27 @@
+[
+  {
+    "seed": 0,
+    "val_l1_z": 0.1873,
+    "epochs": 42
+  },
+  {
+    "seed": 1,
+    "val_l1_z": 0.187,
+    "epochs": 60
+  },
+  {
+    "seed": 2,
+    "val_l1_z": 0.1944,
+    "epochs": 47
+  },
+  {
+    "seed": 3,
+    "val_l1_z": 0.1872,
+    "epochs": 47
+  },
+  {
+    "seed": 4,
+    "val_l1_z": 0.1878,
+    "epochs": 59
+  }
+]

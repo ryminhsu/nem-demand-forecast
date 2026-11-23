@@ -1,0 +1,9 @@
+.venv/
+data/
+build/
+results/predictions.parquet
+results_train.log
+__pycache__/
+.DS_Store
+logs_*.txt
+results/pred_*.parquet
