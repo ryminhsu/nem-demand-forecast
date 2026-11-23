@@ -64,6 +64,7 @@ h2 { font-family: var(--display); font-stretch: 108%; font-weight: 650; font-siz
   .stat b { font-size: 22px; }
 }
 #map { height: 400px; }
+#live { height: 300px; }
 #trace { height: 360px; }
 #hour, #scatter { height: 260px; }
 .controls { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -101,6 +102,16 @@ footer a { color: var(--xgb); }
     <p class="lede">Each forecast is made at midnight for the next 24 hours, from demand up to the previous day and the weather for the target day. Results below are for <span id="test-period"></span>, a period the models never saw during training or tuning. The headline model was picked on the validation year, before looking at the test period, and was also re-scored with the weather forecasts that were available at the time.</p>
     <div class="stats" id="stats"></div>
   </header>
+
+  <section class="panel" id="live-panel" hidden>
+    <div class="panel-head">
+      <h2><span id="live-title"></span></h2>
+      <p class="note" id="live-meta"></p>
+    </div>
+    <div class="controls" id="live-regions" style="margin-bottom:6px"></div>
+    <div id="live" role="img" aria-label="Live forecast for today and recent live forecasts against actual demand"></div>
+    <p class="note" id="live-note"></p>
+  </section>
 
   <section class="main">
     <div class="panel">
@@ -197,7 +208,7 @@ footer a { color: var(--xgb); }
 
   echarts.registerMap("aus", window.AUS_GEO);
   const charts = {};
-  ["map", "trace", "hour", "scatter"].forEach(id => charts[id] = echarts.init(document.getElementById(id), null, { renderer: "canvas" }));
+  ["map", "trace", "hour", "scatter", "live"].forEach(id => charts[id] = echarts.init(document.getElementById(id), null, { renderer: "canvas" }));
   addEventListener("resize", () => Object.values(charts).forEach(c => c.resize()));
 
   document.getElementById("test-period").textContent = dateStr(D.period.test[0]) + " to " + dateStr(D.period.test[1]);
@@ -384,8 +395,60 @@ footer a { color: var(--xgb); }
     document.getElementById("iv").innerHTML = h + "</tbody>";
   }
 
+  const L = window.LIVE;
+  if (L) {
+    document.getElementById("live-panel").hidden = false;
+    const lr = document.getElementById("live-regions");
+    REG.forEach(r => {
+      const b = document.createElement("button"); b.className = "chip"; b.id = "live-" + r; b.textContent = SHORT[r];
+      b.onclick = () => select(r); lr.appendChild(b);
+    });
+  }
+  function drawLive() {
+    if (!L) return;
+    const r = state.region, F = L.regions[r], R = L.record[r];
+    REG.forEach(x => document.getElementById("live-" + x).setAttribute("aria-pressed", x === r));
+    const day = new Date(L.day + "T00:00:00+10:00");
+    document.getElementById("live-title").textContent = "Live: " + D.regions[r].name + ", " +
+      day.toLocaleDateString("en-AU", { weekday: "long", day: "numeric", month: "long", timeZone: "Australia/Brisbane" });
+    document.getElementById("live-meta").textContent = "Issued " + L.issued + " AEST · updated every night";
+    const t0 = day.getTime(), at = s => Date.parse(s + ":00+10:00");
+    const fc = F.forecast.map((v, i) => [t0 + i * HOUR, v]);
+    const band = F.lo.map((v, i) => [t0 + i * HOUR, v]), width = F.hi.map((v, i) => [t0 + i * HOUR, v - F.lo[i]]);
+    const recent = F.recent.map((v, i) => [t0 - (48 - i) * HOUR, v]);
+    const pastFc = R ? R.time.map((t, i) => [at(t), R.forecast[i]]) : [];
+    const pastAct = R ? R.time.map((t, i) => [at(t), R.actual[i]]) : [];
+    const actual = [...pastAct, ...recent].sort((a, b) => a[0] - b[0]).filter((p, i, a) => !i || p[0] !== a[i - 1][0]);
+    const M0 = D.default_model;
+    charts.live.setOption({
+      animation: false, grid: { left: 56, right: 12, top: 14, bottom: 30 },
+      tooltip: { ...tip(), trigger: "axis", formatter: ps => {
+        const rows = ps.filter(p => p.seriesName !== "lo" && p.seriesName !== "band" && p.value[1] != null)
+          .map(p => `${p.marker}${p.seriesName} <b>${fmt(p.value[1], 0)}</b> MW`);
+        return new Date(ps[0].value[0]).toLocaleString("en-AU", { timeZone: "Australia/Brisbane", weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) + "<br>" + rows.join("<br>");
+      } },
+      xAxis: { type: "time", ...axisStyle(), splitLine: { show: false },
+        axisLabel: { ...axisStyle().axisLabel, hideOverlap: true, formatter: { day: "{d} {MMM}", hour: "{HH}:{mm}" } } },
+      yAxis: { type: "value", scale: true, name: "MW", nameTextStyle: { color: css("muted") }, ...axisStyle() },
+      series: [
+        { name: "lo", type: "line", data: band, stack: "b", showSymbol: false, lineStyle: { opacity: 0 }, silent: true },
+        { name: "band", type: "line", data: width, stack: "b", showSymbol: false, lineStyle: { opacity: 0 }, silent: true,
+          areaStyle: { color: css(M0), opacity: .16 } },
+        { name: "Actual", type: "line", data: actual, showSymbol: false, lineStyle: { color: css("ink"), width: 2 }, itemStyle: { color: css("ink") } },
+        { name: "Live forecast", type: "line", data: [...pastFc, ...fc], showSymbol: false,
+          lineStyle: { color: css(M0), width: 1.6 }, itemStyle: { color: css(M0) },
+          markLine: { silent: true, symbol: "none", label: { show: false }, lineStyle: { color: css("muted"), type: "dotted" }, data: [{ xAxis: t0 }] } },
+      ],
+    }, true);
+    const peak = Math.max(...F.forecast), ph = F.forecast.indexOf(peak);
+    let note = `Forecast peak ${fmt(peak, 0)} MW at ${String(ph).padStart(2, "0")}:00 (80% interval ${fmt(F.lo[ph], 0)} to ${fmt(F.hi[ph], 0)} MW). `;
+    note += R ? `Live forecasts since ${new Date(L.first_day + "T00:00:00+10:00").toLocaleDateString("en-AU", { day: "numeric", month: "short", year: "numeric" })}: ${fmt(R.wape, 1)}% WAPE over the days shown.` : "Actuals for the live forecasts appear here once AEMO publishes them.";
+    note += ` Transformer refit on all data to ${L.model.data_end}, ${L.model.seeds} runs averaged.`;
+    document.getElementById("live-note").textContent = note;
+  }
+
   function select(r) { state.region = r; drawAll(); }
-  function drawAll() { drawMap(); drawTrace(); drawTable(); drawFc(); drawIv(); drawHour(); drawScatter(); syncChips(); }
+  function drawAll() { drawLive(); drawMap(); drawTrace(); drawTable(); drawFc(); drawIv(); drawHour(); drawScatter(); syncChips(); }
   drawAll();
   matchMedia("(prefers-color-scheme: dark)").addEventListener("change", drawAll);
   new MutationObserver(drawAll).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });

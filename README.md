@@ -55,6 +55,35 @@ The intervals are too narrow on the test period. The validation year was easier 
 
 ![NSW, hottest week](figures/nsw_week.png)
 
+## Live forecast
+
+The Transformer also runs live. A GitHub Actions job (`.github/workflows/daily-forecast.yml`) starts at 01:40 AEST each night, after AEMO publishes the previous day's demand. It downloads the last week of demand and the Open-Meteo weather forecast, forecasts the 24 hours of the new day for all five regions, fills in yesterday's actuals, and commits `docs/live.json`, `docs/live_history.csv` and the rebuilt page. The top panel of the interactive page shows today's forecast with its 80% interval and the live track record.
+
+- The live model is refit on all data from Jan 2020 to Oct 2026 (`python src/live.py train`). With no validation split left, it trains for a fixed 60 epochs with a cosine learning-rate schedule. Fitted on the training years only, that schedule scored 3.03% WAPE on the validation year, against 3.01% for the early-stopped backtest model. Three runs are averaged.
+- The 80% interval uses the backtest errors with forecast weather on the test period, per region and hour, since the validation-year band was too narrow.
+
+### API
+
+`api/app.py` serves the same forecast over HTTP (FastAPI):
+
+```bash
+uvicorn api.app:app --port 8000          # from the repository root
+curl "localhost:8000/forecast?region=NSW1"
+curl localhost:8000/health
+```
+
+Response, shortened to the first three hours:
+
+```json
+{"day": "2026-11-23", "region": "NSW1", "unit": "MW",
+ "hours": ["00:00", "01:00", "02:00"],
+ "forecast": [7194, 6868, 6731],
+ "lo": [7005, 6763, 6723],
+ "hi": [7351, 7046, 6988]}
+```
+
+The `Dockerfile` packages the API with the CPU build of PyTorch, and `.github/workflows/docker.yml` builds the image and queries it on every change to the serving code. `render.yaml` deploys the image to Render's free tier.
+
 ## Models
 
 - **Same hour last week.** The reference. Any useful model has to beat it clearly.
@@ -85,6 +114,8 @@ uv pip install --python .venv/bin/python -r requirements.txt
 .venv/bin/python src/train.py merge
 .venv/bin/python src/evaluate.py
 .venv/bin/python src/build_dashboard.py # writes docs/index.html
+.venv/bin/python src/live.py train      # refit for live use, writes models/
+.venv/bin/python src/live.py forecast   # today's forecast, writes docs/live.json
 ```
 
 ## Data

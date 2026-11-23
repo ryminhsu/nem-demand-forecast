@@ -1,0 +1,20 @@
+name: Docker image
+
+on:
+  push:
+    paths: [Dockerfile, requirements-live.txt, "api/**", "src/live.py", "src/nets.py", "models/**"]
+  workflow_dispatch:
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t nem-forecast .
+      - name: Run and query the API
+        run: |
+          docker run -d -p 8000:8000 --name api nem-forecast
+          for i in $(seq 1 30); do curl -sf localhost:8000/health && break; sleep 2; done
+          curl -sf localhost:8000/health
+          curl -s "localhost:8000/forecast?region=NSW1" | head -c 600
+          docker logs api | tail -20

@@ -1,0 +1,6 @@
+services:
+  - type: web
+    name: nem-demand-forecast
+    runtime: docker
+    plan: free
+    healthCheckPath: /health

@@ -5,6 +5,8 @@ ROOT = Path(__file__).resolve().parents[1]
 tpl = (ROOT / "web/dashboard.html").read_text()
 data = (ROOT / "web/data.js").read_text()
 geo = "window.AUS_GEO = " + (ROOT / "web/australia.geojson").read_text() + ";"
+live = ROOT / "docs/live.json"
+data += "\nwindow.LIVE = " + (live.read_text() if live.exists() else "null") + ";"
 body = tpl.replace("/*DATA*/", data).replace("/*GEO*/", geo)
 
 head_end = body.index("</style>") + len("</style>")

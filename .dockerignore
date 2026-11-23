@@ -1,0 +1,8 @@
+.venv
+data
+results
+docs
+figures
+build
+web
+.git
