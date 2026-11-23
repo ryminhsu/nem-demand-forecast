@@ -2,8 +2,6 @@
 
 Hourly demand forecasts for the next day in the five regions of Australia's National Electricity Market (NSW, QLD, VIC, SA, TAS), built from public AEMO and weather data.
 
-**Interactive results:** https://ryminhsu.github.io/nem-demand-forecast/
-
 ![Error by region](figures/map_wape.png)
 
 ## The task
@@ -57,7 +55,7 @@ The intervals are too narrow on the test period. The validation year was easier 
 
 ## Live forecast
 
-The Transformer also runs live. A GitHub Actions job (`.github/workflows/daily-forecast.yml`) starts at 01:40 AEST each night, after AEMO publishes the previous day's demand. It downloads the last week of demand and the Open-Meteo weather forecast, forecasts the 24 hours of the new day for all five regions, fills in yesterday's actuals, and commits `docs/live.json`, `docs/live_history.csv` and the rebuilt page. The top panel of the interactive page shows today's forecast with its 80% interval and the live track record.
+The Transformer also runs live. A GitHub Actions job (`.github/workflows/daily-forecast.yml`) starts at 01:40 AEST each night, after AEMO publishes the previous day's demand. It downloads the last week of demand and the Open-Meteo weather forecast, forecasts the 24 hours of the new day for all five regions, fills in yesterday's actuals, and commits `docs/live.json`, `docs/live_history.csv` and the rebuilt page. The top panel of the results page (`docs/index.html`) shows today's forecast with its 80% interval and the live track record.
 
 - The live model is refit on all data from Jan 2020 to Oct 2026 (`python src/live.py train`). With no validation split left, it trains for a fixed 60 epochs with a cosine learning-rate schedule. Fitted on the training years only, that schedule scored 3.03% WAPE on the validation year, against 3.01% for the early-stopped backtest model. Three runs are averaged.
 - The 80% interval uses the backtest errors with forecast weather on the test period, per region and hour, since the validation-year band was too narrow.
