@@ -9,6 +9,7 @@ previous day's demand: the same setting as the backtest.
 """
 import json
 import sys
+import time
 from datetime import datetime, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -90,6 +91,19 @@ def interval_band():
     return {r: {"lo": q.loc[r][0.1].round(1).tolist(), "hi": q.loc[r][0.9].round(1).tolist()} for r in REGIONS}
 
 
+def get(url, **kw):
+    """GET with a few retries; both services time out now and then."""
+    for attempt in range(4):
+        try:
+            res = requests.get(url, headers=HEADERS, timeout=90, **kw)
+            res.raise_for_status()
+            return res
+        except requests.RequestException:
+            if attempt == 3:
+                raise
+            time.sleep(20 * (attempt + 1))
+
+
 def fetch_recent_demand(day):
     """Download the AEMO monthly files covering the week before `day` (current month is overwritten)."""
     RAW.mkdir(parents=True, exist_ok=True)
@@ -97,18 +111,16 @@ def fetch_recent_demand(day):
     for r in REGIONS:
         for mth in months:
             url = f"https://www.aemo.com.au/aemo/data/nem/priceanddemand/PRICE_AND_DEMAND_{mth}_{r}.csv"
-            res = requests.get(url, headers=HEADERS, timeout=60)
-            res.raise_for_status()
+            res = get(url)
             (RAW / f"{r}_{mth}.csv").write_bytes(res.content)
 
 
 def fetch_weather(region):
     lat, lon = POINTS[region]
-    res = requests.get("https://api.open-meteo.com/v1/forecast", headers=HEADERS, timeout=60, params={
+    res = get("https://api.open-meteo.com/v1/forecast", params={
         "latitude": lat, "longitude": lon, "hourly": ",".join(WEATHER_VARS),
         "past_days": 8, "forecast_days": 2, "timezone": "Australia/Brisbane",
     })
-    res.raise_for_status()
     w = pd.DataFrame(res.json()["hourly"])
     w["time"] = pd.to_datetime(w["time"])
     return w.set_index("time")
