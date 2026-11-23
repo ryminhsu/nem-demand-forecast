@@ -82,7 +82,7 @@ Response, shortened to the first three hours:
  "hi": [7351, 7046, 6988]}
 ```
 
-The `Dockerfile` packages the API with the CPU build of PyTorch, and `.github/workflows/docker.yml` builds the image and queries it on every change to the serving code. `render.yaml` deploys the image to Render's free tier.
+The `Dockerfile` packages the API with the CPU build of PyTorch, and `.github/workflows/docker.yml` builds the image and queries it on every change to the serving code. `render.yaml` is a blueprint for running the image on Render's free tier.
 
 ## Models
 
