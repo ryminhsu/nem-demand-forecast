@@ -2,7 +2,7 @@ name: Docker image
 
 on:
   push:
-    paths: [Dockerfile, requirements-live.txt, "api/**", "src/live.py", "src/nets.py", "models/**", "assistant/**"]
+    paths: [Dockerfile, requirements-live.txt, "api/**", "src/live.py", "src/nets.py", "models/**", "assistant/**", ".dockerignore"]
   workflow_dispatch:
 
 jobs:

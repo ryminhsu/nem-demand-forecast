@@ -1,8 +1,13 @@
 .venv
 data
-results
-docs
+results/*
+!results/metrics.json
+docs/*
+!docs/live.json
+!docs/live_history.csv
 figures
 build
 web
+tests
+eval
 .git
