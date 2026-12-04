@@ -82,6 +82,33 @@ Response, shortened to the first three hours:
 
 The `Dockerfile` packages the API with the CPU build of PyTorch, and `.github/workflows/docker.yml` builds the image and queries it on every change to the serving code. `render.yaml` is a blueprint for running the image on Render's free tier.
 
+## Forecast assistant
+
+`assistant/` answers plain-language questions about the forecasts with Claude and tool use, e.g. "When does NSW peak today and how sure is that?", "Has the live system been worse than the backtest in Victoria?" or "Why WAPE and not MAPE?".
+
+The model does not see the data directly. It calls four tools that read the files this repository already produces:
+
+| Tool | Source | Returns |
+|---|---|---|
+| `get_today_forecast` | `docs/live.json` | peak, minimum and daily energy per region, change against yesterday's peak; hourly values with the 80% interval for one region |
+| `get_live_track_record` | `docs/live_history.csv` | live WAPE and bias per region, worst region-days, backtest WAPE for comparison |
+| `get_backtest_metrics` | `results/metrics.json` | test-period scores of every model with reanalysis or forecast weather, interval coverage |
+| `search_project_docs` | `README.md` | BM25 search over the write-up for how and why questions |
+
+The loop (`assistant/agent.py`) sends tool results back until the model gives a final answer, returns failed tool calls as errors so the model can correct them (an unknown region such as Western Australia, for example), and keeps the whole assistant turn in the history so follow-up questions work. After each answer, every number in it is checked against the tool results, allowing differences and percentage changes of two returned values. Numbers that cannot be traced come back as `unverified_numbers`.
+
+```bash
+export ANTHROPIC_API_KEY=...
+python -m assistant "Which region peaks highest today?"
+python -m assistant                       # interactive, with follow-ups
+curl -X POST localhost:8000/ask -H 'content-type: application/json' \
+     -d '{"question": "Is the live forecast for Victoria doing worse than the backtest?"}'
+```
+
+In the API, `/ask` uses the forecast computed for today when it is available and the last committed `docs/live.json` otherwise. Without an API key it answers 503.
+
+**Testing.** `tests/test_assistant.py` checks the tools against the committed files and runs the loop with a scripted client, so it needs no key and runs in CI (`.github/workflows/tests.yml`). `eval/run_eval.py` sends 13 fixed questions to the real model: today's peaks and intervals, live against backtest errors, the method, two questions outside the system's scope (prices, Perth) and one in Chinese. Expected values are read from the data at run time. A case passes when the right tool was called, the expected values are in the answer and no number in it is untraced.
+
 ## Models
 
 - **Same hour last week.** The reference. Any useful model has to beat it clearly.
@@ -114,6 +141,8 @@ uv pip install --python .venv/bin/python -r requirements.txt
 .venv/bin/python src/build_dashboard.py # writes docs/index.html
 .venv/bin/python src/live.py train      # refit for live use, writes models/
 .venv/bin/python src/live.py forecast   # today's forecast, writes docs/live.json
+.venv/bin/python -m pytest -q tests      # assistant tests, no API key needed
+.venv/bin/python eval/run_eval.py       # assistant eval, needs ANTHROPIC_API_KEY
 ```
 
 ## Data

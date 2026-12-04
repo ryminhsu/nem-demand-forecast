@@ -7,3 +7,5 @@ xgboost>=2.0
 scikit-learn>=1.4
 torch>=2.2
 matplotlib>=3.8
+anthropic>=2.17
+pytest>=8
